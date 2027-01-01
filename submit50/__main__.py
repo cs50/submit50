@@ -16,8 +16,6 @@ import termcolor
 
 from importlib.resources import files
 from packaging import version
-from datetime import datetime
-from pytz import timezone
 from . import __version__, CONFIG_LOADER
 
 # Internationalization
@@ -191,26 +189,6 @@ def prompt(honesty, included, excluded):
     return True
 
 
-def check_slug_year(slug):
-    """Warn if the slug is for previous year's CS50x course."""
-
-    # extract the year from the slug
-    try:
-        year = re.search(r"cs50/problems/(\d{4})/x", slug)
-        if year and int(year.group(1)) < int(datetime.now(timezone("US/Eastern")).year):
-            suggested_slug = re.sub(r"cs50/problems/\d{4}/x", f"cs50/problems/{datetime.now(timezone('US/Eastern')).year}/x", slug)
-            cprint(_("You are submitting to a previous year's CS50x course. Your submission will not be counted towards this year's course."), "yellow")
-            cprint(_("If you are looking to submit to this year's course, please use the following slug:"), "yellow")
-            cprint(suggested_slug, "yellow")
-
-            # Ask if they want to continue
-            if not re.match(rf"^\s*(?:{_('y|yes')})\s*$", input(_("Do you want to continue with this submission (yes/no)? ")), re.I):
-                raise Error(_("User aborted submission."))
-            
-    except ValueError:
-        pass
-
-
 def excepthook(type, value, tb):
     """Report an exception."""
     if (issubclass(type, Error) or issubclass(type, lib50.Error)) and str(value):
@@ -278,7 +256,6 @@ def main():
 
     check_announcements()
     check_version()
-    check_slug_year(args.slug)
 
     # Decide whether to force HTTPS or SSH authentication
     auth_method = resolve_auth_method(args.https, args.ssh)

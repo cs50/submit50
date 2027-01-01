@@ -42,7 +42,6 @@ def _stub_checks(monkeypatch):
     """Skip the network-dependent preflight checks."""
     monkeypatch.setattr(cli, "check_announcements", lambda: None)
     monkeypatch.setattr(cli, "check_version", lambda: None)
-    monkeypatch.setattr(cli, "check_slug_year", lambda slug: None)
 
 
 @pytest.mark.parametrize(
@@ -151,22 +150,6 @@ def test_prompt_skips_question_when_no_honesty(monkeypatch):
     monkeypatch.delenv("RSTUDIO", raising=False)
     monkeypatch.setattr("builtins.input", lambda *a: pytest.fail("input() must not be called without an honesty prompt"))
     assert cli.prompt(False, ["hello.c"], []) is True
-
-
-@pytest.mark.parametrize("typed, aborts", [("yes", False), ("no", True)])
-def test_check_slug_year_previous_year_prompts(typed, aborts, monkeypatch):
-    monkeypatch.setattr("builtins.input", lambda *a: typed)
-    slug = "cs50/problems/2000/x/hello"
-    if aborts:
-        with pytest.raises(cli.Error, match="User aborted submission"):
-            cli.check_slug_year(slug)
-    else:
-        cli.check_slug_year(slug)
-
-
-def test_check_slug_year_current_year_does_not_prompt(monkeypatch):
-    monkeypatch.setattr("builtins.input", lambda *a: pytest.fail("input() must not be called for a current-year slug"))
-    cli.check_slug_year("cs50/problems/9999/x/hello")
 
 
 # --- packaging ---
