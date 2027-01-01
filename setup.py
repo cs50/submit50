@@ -28,6 +28,6 @@ setup(
     entry_points={
         "console_scripts": ["submit50=submit50.__main__:main"]
     },
-    version="3.2.3",
+    version="3.2.4",
     include_package_data=True
 )
